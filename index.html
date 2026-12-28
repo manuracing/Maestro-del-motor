@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maestro del Motor 🔧</title>
+<meta name="claude:search" content="Juego de preguntas en español sobre mecánica de coches, tipo trivial. Tiene un menú con cinco niveles de dificultad, diez preguntas por nivel, cuatro opciones y puntuación.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e6e7e9;--card:#fff;--ink:#1d1f23;--line:#80858d;--ok:#c4ecc9;--no:#ffd0c7;--btn:#c62828;--btnink:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1c1e22;--card:#2b2e34;--ink:#f1f1ee;--line:#6b7079;--ok:#22573a;--no:#6b3229;--btn:#ffc400;--btnink:#171717}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1c1e22;--card:#2b2e34;--ink:#f1f1ee;--line:#6b7079;--ok:#22573a;--no:#6b3229;--btn:#ffc400;--btnink:#171717}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.5rem 1rem}
+h1{font:700 2rem/1.15 Georgia,serif;margin:0 0 .5rem}
+h2{font:700 1.5rem/1.3 Georgia,serif}
+button{display:block;width:100%;margin:.6rem 0;padding:.85rem 1rem;font:inherit;text-align:left;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;cursor:pointer}
+button:disabled{cursor:default}
+button.ok{background:var(--ok)}button.no{background:var(--no)}
+button.go{background:var(--btn);color:var(--btnink);border-color:var(--btn);text-align:center;font-weight:700}
+h1,h2,button{font-family:"Russo One",Impact,sans-serif;font-weight:400}
+body{font-family:Barlow,system-ui,sans-serif;background-image:repeating-linear-gradient(45deg,transparent 0 22px,#8882 22px 30px),repeating-linear-gradient(-45deg,transparent 0 22px,#8882 22px 30px);min-height:100vh}
+main{background:var(--bg);border-top:14px solid;border-image:repeating-linear-gradient(135deg,#ffc400 0 16px,#171717 16px 32px) 14}
+button.nivel{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+span.verde,span.amarillo,span.rojo{padding:.1rem .6rem;border-radius:6px;font-size:.85rem;white-space:nowrap}
+.verde{background:#157f3b;color:#fff}.amarillo{background:#ffd000;color:#171717}.rojo{background:#c62828;color:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>Maestro del Motor 🔧</h1>
+<div id="app" aria-live="polite"></div>
+</main>
+<script>
+// La primera opción de cada lista es la correcta
+const niveles=[
+["Aprendiz",[
+["¿Qué pieza suministra electricidad para arrancar el coche?",["La batería","El radiador","El catalizador","El embrague"]],
+["¿Qué sirve para frenar las ruedas?",["Los frenos","El alternador","La bujía","El termostato"]],
+["¿Qué lubrica las piezas internas del motor?",["El aceite","El anticongelante","El líquido de frenos","El limpiaparabrisas"]],
+["¿Qué pedal se pisa para cambiar de marcha en un coche manual?",["El embrague","El freno","El acelerador","El freno de mano"]],
+["¿Dónde se mide la profundidad del dibujo?",["En el neumático","En el volante","En el parabrisas","En el radiador"]]]],
+["Ayudante",[
+["¿Qué pieza enfría el líquido refrigerante?",["El radiador","El carburador","El diferencial","El amortiguador"]],
+["¿Qué recarga la batería con el motor en marcha?",["El alternador","El motor de arranque","La bobina","El fusible"]],
+["¿Qué produce la chispa en un motor de gasolina?",["La bujía","El inyector","La válvula","El pistón"]],
+["¿Cuál es la profundidad mínima legal del dibujo en España?",["1,6 mm","0,5 mm","3 mm","4 mm"]],
+["¿Qué reduce el ruido de los gases de escape?",["El silenciador","El filtro de aire","El cárter","La culata"]]]],
+["Mecánico",[
+["¿Cuáles son los cuatro tiempos del motor, en orden?",["Admisión, compresión, explosión y escape","Compresión, admisión, escape y explosión","Admisión, explosión, compresión y escape","Escape, compresión, admisión y explosión"]],
+["¿Qué convierte el movimiento de los pistones en giro?",["El cigüeñal","El árbol de levas","La cremallera","El volante de dirección"]],
+["¿Qué controla la apertura de las válvulas?",["El árbol de levas","El cigüeñal","La biela","El termostato"]],
+["¿Qué evita que las ruedas se bloqueen al frenar?",["El ABS","El EGR","El turbo","El diferencial"]],
+["¿Cómo enciende el combustible un motor diésel?",["Por compresión","Con bujías de chispa","Con una llama","Con el alternador"]]]],
+["Oficial",[
+["¿Qué permite que las ruedas motrices giren a distinta velocidad en curva?",["El diferencial","El embrague","La caja de cambios","La barra estabilizadora"]],
+["¿Qué mide la sonda lambda?",["El oxígeno en el escape","La temperatura del aceite","La presión de los neumáticos","La velocidad de las ruedas"]],
+["Humo azulado por el escape suele indicar que el motor…",["Quema aceite","Quema agua","Tiene la batería baja","Lleva poco aire en las ruedas"]],
+["¿Qué puede pasar si se rompe la correa de distribución?",["Daños graves en el motor","Solo falla la radio","Se desinflan las ruedas","Nada apreciable"]],
+["¿Qué mueve la turbina de un turbocompresor?",["Los gases de escape","El motor de arranque","La batería","El líquido refrigerante"]]]],
+["Maestro",[
+["¿Qué relación aire-gasolina en masa es la estequiométrica?",["14,7 a 1","1 a 14,7","10 a 1","20 a 1"]],
+["¿Para qué sirve la válvula EGR?",["Recircular gases de escape para reducir NOx","Aumentar la presión del aceite","Cargar la batería","Enfriar los frenos"]],
+["¿Qué sensor indica la posición y el régimen del motor?",["El del cigüeñal","El de lluvia","El de aparcamiento","El de nivel de combustible"]],
+["¿Qué retiene el filtro DPF?",["Partículas de hollín","Agua del aceite","Polvo del habitáculo","Burbujas del refrigerante"]],
+["¿Qué pieza une el pistón con el cigüeñal?",["La biela","El balancín","El taqué","La rótula"]]]]
+];
+const extra=[[["¿Qué se usa para levantar el coche al cambiar una rueda?", ["El gato", "La biela", "El cárter", "La polea"]], ["¿Dónde se suele guardar la rueda de repuesto?", ["En el maletero", "En el capó", "En la guantera", "En el techo"]], ["¿Qué limpia la lluvia del parabrisas?", ["Los limpiaparabrisas", "Los retrovisores", "Los intermitentes", "Las bujías"]], ["¿Qué combustible usa normalmente un motor diésel?", ["Gasóleo", "Gasolina", "Queroseno", "Etanol puro"]], ["¿Qué luces avisan de un giro?", ["Los intermitentes", "Las de cruce", "Las antiniebla", "Las de marcha atrás"]]], [["¿Qué filtro limpia el aire que entra al motor?", ["El filtro de aire", "El filtro de aceite", "El filtro de combustible", "El filtro de partículas"]], ["¿Qué protege un fusible?", ["El circuito eléctrico", "Los neumáticos", "La carrocería", "El escape"]], ["¿Con qué se comprueba el nivel de aceite?", ["Con la varilla", "Con el manómetro", "Con el gato", "Con la llave de rueda"]], ["¿Con qué aparato se mide la presión de los neumáticos?", ["Manómetro", "Termómetro", "Tacómetro", "Voltímetro"]], ["¿Qué marca el cuentarrevoluciones?", ["Las revoluciones del motor", "La velocidad", "El combustible", "La distancia recorrida"]]], [["¿Qué bomba hace circular el refrigerante?", ["La bomba de agua", "La bomba de aceite", "La bomba de combustible", "La bomba de vacío"]], ["¿Qué regula el paso del refrigerante hacia el radiador?", ["El termostato", "El alternador", "El carburador", "El silenciador"]], ["¿Qué absorbe las oscilaciones de la suspensión?", ["El amortiguador", "El cigüeñal", "El inyector", "El volante motor"]], ["¿Qué aprietan las pastillas en un freno de disco?", ["El disco", "El tambor", "El cubo", "El palier"]], ["¿Qué motor eléctrico hace girar el motor al arrancar?", ["El motor de arranque", "El alternador", "El electroventilador", "El elevalunas"]]], [["¿Qué pieza cierra la parte superior de los cilindros?", ["La culata", "El cárter", "El colector", "La biela"]], ["¿Dónde se almacena el aceite en la parte baja del motor?", ["En el cárter", "En la culata", "En el radiador", "En el depósito de expansión"]], ["¿Qué sellan los segmentos del pistón?", ["La holgura con el cilindro", "Las puertas", "El radiador", "La llanta"]], ["¿Qué convertidor reduce los gases contaminantes del escape?", ["El catalizador", "El intercooler", "El diferencial", "El embrague"]], ["¿Qué hace el intercooler?", ["Enfriar el aire de admisión", "Enfriar los frenos", "Calentar el habitáculo", "Filtrar el aceite"]]], [["¿Qué indica el número 91 en un neumático 205/55 R16 91V?", ["El índice de carga", "La anchura", "El diámetro", "La fecha de fabricación"]], ["¿Qué indica el 55 en un neumático 205/55 R16?", ["El perfil en porcentaje", "La anchura en mm", "La presión", "La velocidad máxima"]], ["¿Qué tensión nominal tiene la batería de un turismo convencional?", ["12 V", "6 V", "48 V", "230 V"]], ["¿Qué sistema corrige derrapes frenando ruedas sueltas?", ["El ESP", "El EGR", "El DPF", "El GPS"]], ["¿Qué hace el common rail en un diésel?", ["Alimentar los inyectores a alta presión", "Generar la chispa", "Enfriar el escape", "Mover las válvulas"]]]];
+niveles.forEach((n,k)=>n[1].push(...extra[k]));
+const app=document.getElementById("app");
+let ronda,i,puntos,nivel;
+const mezcla=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function boton(t,f,c){const b=document.createElement("button");b.textContent=t;b.onclick=f;if(c)b.className=c;app.appendChild(b);return b}
+function empezar(n){nivel=n;ronda=mezcla(niveles[n][1]);i=0;puntos=0;pregunta()}
+let marcas={};
+try{marcas=JSON.parse(localStorage.getItem("marcas"))||{}}catch(e){}
+function menu(){app.innerHTML="<p>Elige un nivel. Cada uno tiene 10 preguntas.</p>";niveles.forEach(([nombre],n)=>{
+const b=boton(`Nivel ${n+1}: ${nombre}`,()=>empezar(n),"nivel"),m=marcas[n];
+if(m===undefined)return;
+const [t,c]=m===10?["Completado","verde"]:m>=5?["Casi","amarillo"]:["Estudia más","rojo"];
+const e=document.createElement("span");e.textContent=t;e.className=c;b.appendChild(e)})}
+function pregunta(){
+const [q,ops]=ronda[i];
+app.innerHTML=`<p>Pregunta ${i+1} de ${ronda.length}. Puntos: ${puntos}</p><h2></h2>`;
+app.querySelector("h2").textContent=q;
+const bs=mezcla(ops).map(o=>boton(o,e=>{
+const bien=o===ops[0];if(bien)puntos++;
+bs.forEach(b=>{b.disabled=true;if(b.textContent===ops[0])b.classList.add("ok")});
+if(!bien)e.currentTarget.classList.add("no");
+const p=document.createElement("p");p.textContent=bien?"¡Correcto!":"Fallaste. Era: "+ops[0]+".";app.appendChild(p);
+boton(i<ronda.length-1?"Siguiente pregunta":"Ver resultado",()=>{++i<ronda.length?pregunta():fin()},"go").focus();
+}));
+}
+function fin(){
+marcas[nivel]=Math.max(puntos,marcas[nivel]||0);try{localStorage.setItem("marcas",JSON.stringify(marcas))}catch(e){}
+app.innerHTML=`<h2>Nivel ${nivel+1}: has acertado ${puntos} de ${ronda.length}</h2>`;
+if(nivel<niveles.length-1)boton("Pasar al siguiente nivel",()=>empezar(nivel+1),"go");
+boton("Repetir nivel",()=>empezar(nivel));
+boton("Volver al menú",menu);
+}
+menu();
+</script>
+</body>
+</html>
